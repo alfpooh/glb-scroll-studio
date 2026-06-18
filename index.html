@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLB Scroll Studio</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Left: 3D viewport -->
+    <main id="viewport">
+      <canvas id="canvas"></canvas>
+
+      <!-- Drop / load overlay -->
+      <div id="dropzone" class="dropzone">
+        <div class="dropzone-inner">
+          <div class="dz-icon">📦</div>
+          <p class="dz-title">GLB / GLTF 파일을 여기에 드래그</p>
+          <p class="dz-sub">또는</p>
+          <label class="btn btn-primary">
+            파일 선택
+            <input id="fileInput" type="file" accept=".glb,.gltf" hidden />
+          </label>
+        </div>
+      </div>
+
+      <!-- Top-left HUD -->
+      <div id="hud" class="hud">
+        <span id="modelName" class="hud-name">모델 없음</span>
+        <span id="camReadout" class="hud-cam"></span>
+      </div>
+
+      <!-- Playback bar -->
+      <div id="playbar" class="playbar hidden">
+        <button id="btnPlay" class="btn btn-icon" title="재생/정지">▶</button>
+        <input id="scrub" class="scrub" type="range" min="0" max="1" step="0.0001" value="0" />
+        <span id="scrubLabel" class="scrub-label">0%</span>
+      </div>
+    </main>
+
+    <!-- Right: control panel -->
+    <aside id="panel">
+      <header class="panel-head">
+        <h1>GLB Scroll Studio</h1>
+        <p class="tagline">카메라 키프레임 → 스크롤 인터랙티브</p>
+      </header>
+
+      <section class="panel-section">
+        <div class="row">
+          <label class="btn btn-block">
+            모델 불러오기
+            <input id="fileInput2" type="file" accept=".glb,.gltf" hidden />
+          </label>
+        </div>
+        <div class="row two">
+          <label class="ctl">
+            <span>배경</span>
+            <input id="bgColor" type="color" value="#0e0f13" />
+          </label>
+          <label class="ctl">
+            <span>자동회전</span>
+            <input id="autoRotate" type="checkbox" />
+          </label>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-title">
+          <h2>키프레임</h2>
+          <button id="btnCapture" class="btn btn-primary btn-sm" disabled>＋ 현재 뷰 저장</button>
+        </div>
+        <p class="hint">줌·패닝·회전으로 원하는 앵글을 잡고 저장하세요. 각 포인트는 드래그로 순서 변경, ⟳로 현재 뷰 갱신이 가능합니다.</p>
+        <ol id="kfList" class="kf-list"></ol>
+        <p id="kfEmpty" class="kf-empty">아직 저장된 키프레임이 없습니다.</p>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-title"><h2>애니메이션 설정</h2></div>
+        <label class="ctl">
+          <span>이징 (Easing)</span>
+          <select id="easing">
+            <option value="linear">Linear</option>
+            <option value="easeInOut" selected>Ease In-Out</option>
+            <option value="easeOut">Ease Out</option>
+            <option value="easeIn">Ease In</option>
+          </select>
+        </label>
+        <label class="ctl">
+          <span>경로 보간</span>
+          <select id="interp">
+            <option value="spline" selected>부드러운 곡선 (Catmull-Rom)</option>
+            <option value="linear">직선 (Linear)</option>
+          </select>
+        </label>
+        <label class="ctl">
+          <span>미리보기 길이 (초): <b id="durVal">6</b></span>
+          <input id="duration" type="range" min="1" max="20" step="0.5" value="6" />
+        </label>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-title"><h2>내보내기</h2></div>
+        <div class="row two">
+          <button id="btnSaveJson" class="btn btn-block btn-sm" disabled>키프레임 JSON</button>
+          <button id="btnLoadJson" class="btn btn-block btn-sm">JSON 불러오기</button>
+        </div>
+        <button id="btnExport" class="btn btn-primary btn-block" disabled>스크롤 인터랙티브 페이지 (.html)</button>
+        <p class="hint">내보낸 HTML은 GLB가 내장된 단일 파일입니다. 브라우저에서 열어 스크롤하면 첫 키프레임 → 마지막 키프레임까지 카메라가 이동합니다.</p>
+        <input id="jsonInput" type="file" accept=".json" hidden />
+      </section>
+
+      <footer class="panel-foot">
+        <span class="kbd">드래그</span> 회전 ·
+        <span class="kbd">우클릭</span> 패닝 ·
+        <span class="kbd">휠</span> 줌
+      </footer>
+    </aside>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
